@@ -1,27 +1,32 @@
 # frozen_string_literal: true
 
 class ScenarioExportJob < ApplicationJob
+  # Sous Rails 5.2, ActiveStorage::Blob#upload écrase le content_type fourni
+  # par celui qu'il déduit du contenu — il n'y a pas encore d'option
+  # `identify: false`. Le type déclaré ici reste donc indicatif jusqu'au palier
+  # Rails 6.0. Pour l'ODS il l'est doublement : RODF n'écrit pas l'entrée
+  # `mimetype` en tête d'archive, alors Marcel ne voit qu'un `application/zip`.
+  CONTENT_TYPES = {
+    'ods' => 'application/vnd.oasis.opendocument.spreadsheet'
+  }.freeze
+  DEFAULT_CONTENT_TYPE = 'text/csv'
+
   queue_as :default
   include Rails.application.routes.url_helpers
 
   protected
 
   def perform(scenario, format, user)
-    document_name = "#{I18n.t('labels.load_plans').parameterize}_#{scenario.name}"
     filename = "#{I18n.t('labels.load_plans').parameterize}_#{scenario.name}.#{format}"
     data = if format == 'ods'
              to_ods(scenario).bytes
            else
-             %w[csv xcsv].include?(format)
              CSV.generate(headers: true, col_sep: ';', encoding: 'UTF-8') do |csv|
                to_csv(scenario, csv)
              end
            end
-    file = StringIO.new(data)
-    document = Document.create!(key: "#{Time.now.to_i}-#{filename}",
-                                name: filename,
-                                file: file,
-                                file_file_name: filename)
+
+    document = build_document(filename, data, format)
     user.notifications.create!(success_notification_params(document.id))
   rescue StandardError => e
     Rails.logger.error e
@@ -31,6 +36,25 @@ class ScenarioExportJob < ApplicationJob
   end
 
   private
+
+  # Le document était créé en passant `file:` un StringIO et le nom sous
+  # `file_file_name:` — deux attributs que Paperclip acceptait. Depuis le
+  # passage à Active Storage (lot A.3 de l'application) le contenu s'attache
+  # explicitement et la colonne `file_file_name` n'existe plus : elle est
+  # relue depuis le blob par LegacyAttachmentColumns.
+  #
+  # @param filename [String]
+  # @param data [String] contenu du fichier
+  # @param format [String] 'ods', 'csv' ou 'xcsv'
+  # @return [Document]
+  def build_document(filename, data, format)
+    document = Document.new(key: "#{Time.now.to_i}-#{filename}", name: filename)
+    document.file.attach(io: StringIO.new(data),
+                         filename: filename,
+                         content_type: CONTENT_TYPES.fetch(format, DEFAULT_CONTENT_TYPE))
+    document.save!
+    document
+  end
 
   def error_notification_params(error)
     {

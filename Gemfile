@@ -7,19 +7,13 @@ source 'https://rubygems.org'
 # development dependencies will be added by default to the :development group.
 gemspec
 
-ruby '>= 2.6.6', '< 3.0.0'
-
-gem 'vuejs-rails'
+# Plus de borne haute : l'application vise Ruby 3.3 (lot B.1 du plan v6) et le
+# plugin doit pouvoir la suivre. La version plancher est déclarée dans le
+# gemspec (required_ruby_version).
 
 gem 'pg', '~> 1.0' # Needed for some tasks
 
-gem 'coffee-rails', '~> 4.1'
-
-gem 'simple_form', '~> 4.0'
-
-gem 'lodash-rails'
-
-gem 'jbuilder', '~> 2.0'
+gem 'simple_form', '>= 4.0', '< 6'
 
 group :development, :test do
   gem 'pry-byebug'
@@ -28,12 +22,10 @@ end
 group :test do
   gem 'factory_bot'
   gem 'rspec-rails'
-  # See https://github.com/rails/execjs#readme for more supported runtimes
   gem 'byebug'
   gem 'faker'
   gem 'guard-rspec'
   gem 'haml-rails', '>= 1.0'
-  gem 'therubyracer', platforms: :ruby
 
   gem 'code_string', '>= 0.0.1'
 end
