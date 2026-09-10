@@ -25,12 +25,33 @@ Controllers and Views is in app/views and app/controllers folders
 
 This elements are manage by Ekylibre Core. If you need some improvement, you have to fork or open a branch in ekylibre core project.
 
-## Testing :
+## Testing
 
-To test they are a fake app (thank's to rails) in 'test/dummy'. <br>
-So if they are some model require in the app, we can add it in the dummy app ! <br>
-They are some good information here : https://kyrofa.com/posts/rails-writing-engine-tests-that-depend-on-main-application-models
+Les tests s'exécutent **dans le harnais de l'application hôte**, pas dans une
+application factice. L'engine n'a aucun modèle : tout ce qu'il manipule
+(`InterventionTemplate`, `TechnicalItinerary`, `Scenario`…) appartient au cœur
+d'Ekylibre, avec son tenant de test et son lexique. Une application factice
+devrait les redéclarer — c'est ce que faisait `spec/dummy`, dont le schéma
+s'est figé en 2018 et dont les migrations sont devenues invalides dès
+Rails 5.0. Il a été retiré avec la suite RSpec qui en dépendait.
 
-<br>
+Monter le plugin en local dans le `Gemfile.local` de l'application :
 
-To run the test run `rspec`.
+```ruby
+gem 'planning', path: '/ekylibre-plugins/ekylibre-planning'
+```
+
+puis, depuis le conteneur de développement :
+
+```bash
+docker compose -f docker/dev/docker-compose.yml exec -T -e RAILS_ENV=test app \
+  bash -lc 'cd /app && bundle exec ruby -Itest \
+  /ekylibre-plugins/ekylibre-planning/test/planning_test.rb'
+```
+
+`require 'test_helper'` résout alors `/app/test/test_helper.rb`, et la classe
+de base est `Ekylibre::Testing::ApplicationTestCase`.
+
+La suite est délibérément courte et porte sur ce qui casse à la montée de
+Rails : le montage de l'engine (routes, navigation, résolution des constantes
+sous Zeitwerk) et le job d'export, seul endroit du plugin qui écrit en base.

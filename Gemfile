@@ -21,10 +21,7 @@ end
 
 group :test do
   gem 'factory_bot'
-  gem 'rspec-rails'
   gem 'byebug'
-  gem 'faker'
-  gem 'guard-rspec'
   gem 'haml-rails', '>= 1.0'
 
   gem 'code_string', '>= 0.0.1'
