@@ -11,12 +11,12 @@
     opacity: 0;
   }
 
-  .control-group {
+  .field-group {
   	display: flex;
     flex-basis: 16%;
   }
 
-  .control-group .controls {
+  .field-group .field-controls {
   	display: flex;
     margin-left: 0 !important;
     max-width: none;
@@ -25,7 +25,7 @@
       width: 40%;
     }
 
- 	.add-on {
+ 	.input-group-text {
  	  display: flex;
  	  flex-basis: 15%;
  	  justify-content: center;
@@ -52,11 +52,11 @@
   display: flex;
   align-items: flex-end;
 
-  .control-group {
+  .field-group {
     flex-basis: 16%;
   }
 
-  .control-group .controls {
+  .field-group .field-controls {
     margin-left: 0 !important;
     max-width: none;
 
@@ -64,7 +64,7 @@
       width: 25%;
     }
 
-    .add-on {
+    .input-group-text {
       margin-left: -5px
     }
   }
@@ -90,7 +90,7 @@
 }
 
 #duration-modal {
-  .modal-body .controls {
+  .modal-body .field-controls {
     width: 50%;
   }
 }

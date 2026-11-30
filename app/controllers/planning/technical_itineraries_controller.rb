@@ -136,7 +136,7 @@ module Planning
           format.json { render json: technical_itinerary, status: :created }
         else
           format.json do
-            render json: technical_itinerary.errors.full_messages, status: :unprocessable_technical_itinerary
+            render json: technical_itinerary.errors.full_messages, status: :unprocessable_content
           end
         end
       end
@@ -191,7 +191,7 @@ module Planning
           format.json { render json: @technical_itinerary, status: :ok }
         else
           format.json do
-            render json: @technical_itinerary.errors.full_messages, status: :unprocessable_technical_itinerary
+            render json: @technical_itinerary.errors.full_messages, status: :unprocessable_content
           end
         end
       end
@@ -208,7 +208,7 @@ module Planning
       return unless @technical_itinerary = TechnicalItinerary.find_by(id: params[:id])
 
       respond_to do |format|
-        format.js
+        format.turbo_stream
       end
     end
 

@@ -1,7 +1,7 @@
 - main_toolbar
 
 
-.schedulings-calendar
+.schedulings-calendar{ data: { can_edit: can_edit?.to_s } }
   .schedulings-calendar-filters
     .week-selectors
       - button_disabled = false
@@ -57,21 +57,10 @@
           %span.column-label {{ week_day.day }}
 
 
-    - disable_draggable = "false"
-    - unless can_edit?
-      - disable_draggable = "true"
-
+    -# The interventions are moved between the days with SortableJS (planning/schedulings)
     .datas-columns{'v-bind:class': "{ 'columns-empty': all_columns_empty == true }"}
-      = content_tag(:draggable,
-                    class: 'datas-column',
-                    'v-for': '(day_datas, index) in interventions',
-                    ':key': 'index',
-                    ':day-index': 'index',
-                    ':model': 'day_datas',
-                    '@end': 'moveItem',
-                    '@start': 'startMoveItem',
-                    ':options': "{group: {name: 'dragGroup', put: true, pull: true}, forceFallback: true, fallbackOnBody: true, disabled: #{ disable_draggable }}") do
-        .intervention{ 'v-for': 'intervention in day_datas', 'v-if': 'showIntervention(intervention.type)', 'v-bind:class': "{ 'proposed-intervention': intervention.type == 'proposal', 'planned-intervention': intervention.type == 'planned'}", ':key': 'intervention.id', ':intervention-id': 'intervention.id', '@click': 'initializeModal(intervention, $event)', data: { can_open_modal: "true" }}
+      .datas-column{ 'v-for': '(day_datas, index) in interventions', ':key': 'index', ':day-index': 'index' }
+        .intervention{ 'v-for': 'intervention in day_datas', 'v-if': 'showIntervention(intervention.type)', 'v-bind:class': "{ 'proposed-intervention': intervention.type == 'proposal', 'planned-intervention': intervention.type == 'planned'}", ':key': 'intervention.id', ':intervention-id': 'intervention.id', '@click': 'initializeModal(intervention)' }
           %span.intervention-name {{ intervention.name }}
           .intervention-datas
             .intervention-data{ 'v-for': 'parcel in intervention.land_parcels', ':style': "{ 'background-color': parcel.color }" }

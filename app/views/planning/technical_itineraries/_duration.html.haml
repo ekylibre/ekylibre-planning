@@ -13,7 +13,7 @@
 
               = p.input :duration, label: :repartition_of_harvesting_intervention.tl do
                 = p.input_field :duration, 'v-model': 'modalValue.time', ':disabled': 'modalValue.dont_divide_duration', min: 0
-                %span.add-on= :days.tl
+                %span.input-group-text= :days.tl
               = p.input :dont_divide_duration,
               label: :do_not_divide.tl,
               input_html: { 'v-model': 'modalValue.dont_divide_duration' }

@@ -9,11 +9,11 @@
             .regular-batch
               = b.input :number, label: :number_quantity.tl, wrapper: :append, input_html: { data: {old_value: 0}} do
                 = b.input_field :number
-                %span.add-on
+                %span.input-group-text
                   = :batches.tl
               = b.input :day_interval, wrapper: :append do
                 = b.input_field :day_interval
-                %span.add-on
+                %span.input-group-text
                   = :days.tl
             = b.input :irregular_batch, as: :hidden, wrapper_html: { class: 'irregular-batch' }
             .advanced-mode

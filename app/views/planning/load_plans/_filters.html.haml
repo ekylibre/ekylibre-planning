@@ -1,0 +1,20 @@
+.plan-charge-filters
+  .btn-group.year-selector
+    %button.btn.btn-previous.icn.icn-only{ type: :button, data: { plan_charge_action: 'previous-year' } }
+    %button.btn{ type: :button }
+      %span.year-selector-label
+    %button.btn.btn-next.icn.icn-only{ type: :button, data: { plan_charge_action: 'next-year' } }
+
+  .btn-group
+    = content_tag(:button, type: :button, class: 'btn btn-with-intervals activity-dropdown', data: { bs_toggle: 'dropdown', original_label: :activities.tl }) do
+      %span.activity-dropdown-label= :activities.tl
+      %span.caret
+    %ul.dropdown-menu.interval-menu.activity-selector
+      %li.activity-name{ data: { plan_charge_action: 'all-activities' } }
+        %span= :all_f.tl
+      - activities.each do |activity|
+        %li.activity-name{ data: { plan_charge_action: 'activity', activity_id: activity.id } }
+          %span= activity.name
+
+  .btn-group.hidden
+    %button.btn.picto.picto-publish.reload-all-activities{ type: :button, data: { plan_charge_action: 'unzoom' } }

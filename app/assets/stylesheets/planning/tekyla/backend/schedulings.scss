@@ -256,7 +256,7 @@
     align-items: center;
     margin-top: 5px;
     padding: 5px;
-    .control-group .controls {
+    .field-group .field-controls {
       margin-left: 0px;
       .selector {
         width: 360px;
@@ -296,7 +296,7 @@
       .parameter-element {
         display: flex;
         margin-top: 7px;
-        .control-group .controls {
+        .field-group .field-controls {
           margin-left: 0px;
           max-width: 90%;
           .items-list {
@@ -389,7 +389,7 @@
     align-items: center;
     margin-top: 5px;
     padding: 5px;
-    .control-group .controls {
+    .field-group .field-controls {
       margin-left: 0px;
       .selector {
         width: 360px;
@@ -424,7 +424,7 @@
       .parameter-element {
         display: flex;
         margin-top: 7px;
-        .control-group .controls {
+        .field-group .field-controls {
           margin-left: 0px;
           max-width: 100%;
         }

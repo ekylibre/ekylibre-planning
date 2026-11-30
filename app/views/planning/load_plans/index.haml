@@ -1,37 +1,10 @@
-.plan-charge
+-# Chart set up by planning/charge_plan_chart (ECharts)
+.plan-charge{ data: { charges_url: period_charges_planning_load_plans_path, details_url: period_charges_details_planning_load_plans_path, y_axis_label: :hours.tl } }
   .plan-charge-chart
     .main-page-header
       %h1.title= :load_plans.tl
-      .plan-charge-filters
-        .btn-group.year-selector
-          %button.btn.btn-previous.icn.icn-only{'v-on:click': 'loadPreviousYear'}
-          = content_tag(:button, nil, { class: "btn" }) do
-            %span.year-selector-label {{ chartYearFilter }}
-          %button.btn.btn-next.icn.icn-only{'v-on:click': 'loadNextYear'}
-
-        .btn.btn-group
-          = content_tag(:button, nil, { class: "btn btn-with-intervals activity-dropdown",
-                                        data: { 'toggle': 'dropdown', 'original_label': :activities.tl }}) do
-            %span.activity-dropdown-label= :activities.tl
-            %span.caret
-          = content_tag(:ul, nil, class: "dropdown-menu interval-menu activity-selector") do
-            = content_tag(:li, nil, { class: 'activity-name', 'v-on:click': 'loadWithAllActivity' }) do
-              %span= :all_f.tl
-            - Activity.where(id: @activity_productions.pluck(:activity_id)).each do |activity|
-              = content_tag(:li, nil, { class: "activity-name", 'v-on:click': 'loadWithActivity' }) do
-                = hidden_field_tag 'activity_id', activity.id
-                %span= activity.name
-
-        .btn-group.hidden
-          %button.btn.picto.picto-publish.reload-all-activities{'v-on:click': 'unzoom'}
-
-    = content_tag('bar-chart', nil, { class: 'bar-chart',
-                     ':chart-data': "chartData",
-                     ':options': "chartOptions",
-                     ':width': '7000',
-                     ':height': '400',
-                     style: 'width: 7000px; height: 400px;'})
-
+      = render 'planning/load_plans/filters', activities: Activity.where(id: @activity_productions.pluck(:activity_id))
+    .bar-chart
 
   .plan-charge-details.hidden
     = cobbles do |c|

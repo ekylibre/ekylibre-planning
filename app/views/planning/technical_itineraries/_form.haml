@@ -20,7 +20,7 @@
       value_label: @technical_itinerary.campaign.name,
       disable: (@technical_itinerary.id != nil || @technical_itinerary.originator.present?) }
       = f.input :name, input_html: { 'v-model': 'itinerary.name' }, required: true
-      -# Vuejs component can be find in app/assets/javascripts/form/list_input
+      -# Vue component list-input: app/assets/javascripts/planning/vue_app.js
       %list-input{ label: :activity_singular.tl,
       url: '/backend/activities/unroll',
       'v-model': 'itinerary.activity_id',
@@ -34,11 +34,8 @@
     .flash.warning{ 'v-if': 'isLinkedToProduction()' }= :interventions_cant_be_modified_as_itk_is_already_used.tl
 
     = simple_fields_for(f.object.itinerary_templates.new) do |p|
-      = content_tag(:draggable,
-      ':list': 'orderedTemplates()',
-      ':onChoose': 'dragedItem',
-      ':component-data': "getComponentData()",
-      ':move': 'checkMove') do
+      -# Ordered by drag and drop (SortableJS, see planning/technical_itinerary_form)
+      .templates-list{ ref: 'templates' }
         .templates-association{ 'v-for': '(template, index) in orderedTemplates()',
         'v-if': 'template._destroy == null',
         ':key': 'template.aid',
@@ -55,7 +52,7 @@
             'v-bind:class': '{has_success: template.toUpdate}',
             ':max': 'template.maxValue',
             min: 0
-            %span.add-on= :days.tl
+            %span.input-group-text= :days.tl
             %button.btn.btn-sucess{ 'v-if': 'template.toUpdate', '@click.prevent': 'validTemplateUpdate(template)' }
               %i.picto{ class: 'picto-check'}
           .template-part
@@ -89,7 +86,7 @@
         hint: :day_between_intervention.tl,
         wrapper_html: { 'v-show': 'itinerary.itinerary_templates_attributes.length > 0' } do
           = p.input_field :day_between_intervention, class: 'day-between', 'v-model': 'new_template.day_between_intervention', min: 0
-          %span.add-on= :days.tl
+          %span.input-group-text= :days.tl
 
         %list-input{ label: '',
         top_hint: :new_intervention_template.tl,

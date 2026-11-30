@@ -24,10 +24,10 @@ end
             .references(product_parameter: %i[product_nature product_nature_variant])
             .group('product_natures.id')
             .pluck(
-              'product_natures.id AS id',
-              'product_natures.name AS type',
-              "(ARRAY_AGG(intervention_template_product_parameters.procedure -> 'name'))[1] AS name",
-              'ROUND(SUM(daily_charges.quantity), 1) AS quantity'
+              Arel.sql('product_natures.id AS id'),
+              Arel.sql('product_natures.name AS type'),
+              Arel.sql("(ARRAY_AGG(intervention_template_product_parameters.procedure -> 'name'))[1] AS name"),
+              Arel.sql('ROUND(SUM(daily_charges.quantity), 1) AS quantity')
             ).map do |id, type, name, quantity|
               {
                 type: type,
@@ -48,11 +48,11 @@ json.set! :inputs do
           .references(product_parameter: %i[product_nature product_nature_variant])
           .group('product_nature_variants.id')
           .pluck(
-            'product_nature_variants.id AS id',
-            'product_nature_variants.name AS type',
-            "(ARRAY_AGG(intervention_template_product_parameters.procedure -> 'name'))[1] AS name",
-            'ROUND(SUM(daily_charges.quantity), 1) AS quantity',
-            '(ARRAY_AGG(intervention_template_product_parameters.unit))[1] AS unit'
+            Arel.sql('product_nature_variants.id AS id'),
+            Arel.sql('product_nature_variants.name AS type'),
+            Arel.sql("(ARRAY_AGG(intervention_template_product_parameters.procedure -> 'name'))[1] AS name"),
+            Arel.sql('ROUND(SUM(daily_charges.quantity), 1) AS quantity'),
+            Arel.sql('(ARRAY_AGG(intervention_template_product_parameters.unit))[1] AS unit')
           ).map do |id, type, name, quantity, unit|
             product_nature_variant = ProductNatureVariant.find(id)
             unit = unit.gsub(/_per_.*/, '')

@@ -1,7 +1,8 @@
-- css = stylesheet_link_tag 'planning', media: 'all'
-- js = javascript_include_tag 'planning'
+-# Backend layout with the planning assets: planning.css (built by Dart Sass,
+-# see Planning::Engine) and the planning/application module (import map)
+- assets = []
+- assets << stylesheet_link_tag('planning', media: 'all') if Rails.application.assets.load_path.find('planning.css')
+- assets << javascript_import_module_tag('planning/application')
+- body = safe_join(assets) + yield
 
-- initial_body = yield
-- body = css + js + initial_body
-
-= render(layout: "layouts/backend", inline: body)
+= render(layout: 'layouts/backend', inline: body)

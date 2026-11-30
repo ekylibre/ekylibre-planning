@@ -195,7 +195,7 @@ module Backend
         html_options[:data].merge!({ proposal_id: interventions.last.id })
       end
 
-      html_options['data-toggle'] = 'tooltip'
+      html_options['data-bs-toggle'] = 'tooltip'
       html_options[:title] = interventions.sort_by do |i|
         i.instance_of?(Intervention) ? i.started_at : i.estimated_date
       end.map(&:name).join(', ')

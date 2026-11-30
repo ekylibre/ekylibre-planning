@@ -24,8 +24,8 @@ data: { template: @intervention_template.to_json,
     = f.input :active, input_html: { 'v-model': 'template.active' }
 
     = simple_fields_for(f.object.association_activities.new) do |p|
-      .control-group.activity-label
-        %label.optional.control-label
+      .field-group.activity-label
+        %label.optional.form-label
           =:activities.tl
           %br
           %em.small.go-inline
@@ -39,22 +39,22 @@ data: { template: @intervention_template.to_json,
           'v-bind:errors': 'association.errors'}
           %a{ href: '#', '@click': 'removeAssociation(index)', 'v-if': 'canRemoveAssociation()', style: "margin-left: 60px;" }
             x
-        .controls{ 'v-if': 'canAddAssociation()' }
+        .field-controls{ 'v-if': 'canAddAssociation()' }
           %a.add-association{ href:'#', '@click': 'addAssociation' }
             = :add.tl
 
-    .control-group.required
-      %label.control-label.required
+    .field-group.required
+      %label.form-label.required
         %abbr{title:'Obligatoire'}
           *
         = :workflow.tl
-      .controls
+      .field-controls
         = f.input :workflow_value, input_html: { 'v-model': 'template.workflow_value' }, wrapper: :simplest
         = f.input :workflow_unit, as: :radio_buttons, input_html: { 'v-model': 'template.workflow_unit' }, wrapper: :simplest
-    .control-group
-      %label.control-label
+    .field-group
+      %label.form-label
         = :preparation_time.tl
-      .controls
+      .field-controls
         %input{ 'v-model': 'template.preparation_time_hours', type: :number }
         H
         %input{ 'v-model': 'template.preparation_time_minutes', type: :number }
@@ -68,12 +68,12 @@ data: { template: @intervention_template.to_json,
           .nested-fields.nested-product-parameter
             .parameters{ 'v-for': '(parameter, index) in attributesForProcedure(procedure)', 'v-if': 'parameter._destroy == null' }
               -# Name of the product
-              .control-group
-                %label.control-label.required
+              .field-group
+                %label.form-label.required
                   %abbr{title:'Obligatoire'}
                     *
                   {{ procedure.name }}
-                .controls
+                .field-controls
                   %input{ 'v-model': 'parameter.product_name',
                     '@keyup': 'completeDropdown(index, procedure, $event)',
                     class: 'selector-search', type: :text }
@@ -85,12 +85,12 @@ data: { template: @intervention_template.to_json,
                   'v-on:click.stop': 'updateProduct(index, procedure, prod.id, prod.label)',
                   'v-html': 'newAddMarkInDropdown(index, procedure, prod.label)'}
               -# Quantity
-              .control-group.integer.required{ 'v-show': "parameter.procedure.type != 'plant'" }
-                %label.control-label.required
+              .field-group.integer.required{ 'v-show': "parameter.procedure.type != 'plant'" }
+                %label.form-label.required
                   %abbr{ title:'Obligatoire' }
                     *
                   = :quantity.tl
-                .controls.inline-controls
+                .field-controls.inline-controls
                   %input{ 'v-model': 'parameter.quantity', type: :number }
                     %select{ v: { model: 'parameter.unit', if: 'procedure.unities.constructor == Array' }, '@change': 'updateUnit(procedure, index, $event)'}
                       %option{ 'v-for': 'unity in procedure.unities', 'v-bind:value': 'unity.name' }

@@ -2,7 +2,7 @@ module Planning
   class InterventionTemplatesController < Planning::ApplicationController
     manage_restfully except: [:show], model_name: InterventionTemplate.to_s
 
-    respond_to :html, :json, :js
+    respond_to :html, :json
 
     def self.list_conditions
       search = search_conditions(intervention_template: %i[name])
@@ -94,7 +94,7 @@ module Planning
           format.json { render json: @intervention_template, status: :created }
         else
           format.json do
-            render json: @intervention_template.errors.full_messages, status: :unprocessable_intervention_template
+            render json: @intervention_template.errors.full_messages, status: :unprocessable_content
           end
         end
       end
@@ -108,7 +108,7 @@ module Planning
           format.json { render json: @intervention_template, status: :ok }
         else
           format.json do
-            render json: @intervention_template.errors.full_messages, status: :unprocessable_intervention_template
+            render json: @intervention_template.errors.full_messages, status: :unprocessable_content
           end
         end
       end
@@ -140,7 +140,7 @@ module Planning
       @unvalid_intervention_templates = intervention_templates.select { |i| i.linked_intervention_template.present? }
       @valid_intervention_templates = (intervention_templates.pluck(:id) - @unvalid_intervention_templates.map(&:id)).join(',')
       respond_to do |format|
-        format.js {}
+        format.turbo_stream
       end
     end
 

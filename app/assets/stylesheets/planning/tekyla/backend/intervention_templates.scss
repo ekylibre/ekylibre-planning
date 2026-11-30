@@ -11,11 +11,11 @@
     flex-direction: row;
     justify-content: space-between;
 
-    .control-group {
+    .field-group {
       width: 40%
     }
 
-    .control-label {
+    .form-label {
       max-width: none;
     }
   }
@@ -29,7 +29,7 @@
       font-size: 11px
     }
   }
-  .controls {
+  .field-controls {
     display: inline;
   }
   .add-association {
@@ -73,14 +73,14 @@
   .planning-activities{
     margin-left: 24%;
     position: relative;
-    .control-group{
+    .field-group{
       display: inline-block;
     }
   }
 }
 
-.control-group{
-  .controls{
+.field-group{
+  .field-controls{
     .has_error{
       border-color: #a94442;
     }
