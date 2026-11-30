@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module Planning
   class TechnicalItinerariesController < Planning::ApplicationController
     include ApplicationHelper
@@ -8,21 +10,19 @@ module Planning
     importable_from_lexicon :technical_workflows, primary_key: :reference_name, use_campaign: true
 
     def self.list_conditions
-      code = ''
-      code = "#{search_conditions('technical_itinerary': %i[name])} ||= []\n"
-
-      code << "if current_campaign\n"
-      code << "  c[0] << \" AND #{TechnicalItinerary.table_name}.campaign_id = ?\"\n"
-      code << "  c << current_campaign.id\n"
-      code << "end\n"
-
-      # Activity
-      code << "if params[:activity_id].present?\n"
-      code << "  c[0] << ' AND #{TechnicalItinerary.table_name}.activity_id = ?'\n"
-      code << "  c << params[:activity_id]\n"
-      code << "end\n"
-      code << "c\n"
-      code.c
+      search = search_conditions(technical_itinerary: %i[name])
+      lambda do
+        c = instance_exec(&search)
+        if current_campaign
+          c[0] << " AND #{TechnicalItinerary.table_name}.campaign_id = ?"
+          c << current_campaign.id
+        end
+        if params[:activity_id].present?
+          c[0] << " AND #{TechnicalItinerary.table_name}.activity_id = ?"
+          c << params[:activity_id]
+        end
+        c
+      end
     end
 
     list(conditions: list_conditions,
@@ -51,7 +51,7 @@ module Planning
       :intervention_templates,
       model: TechnicalItineraryInterventionTemplate,
       order: { position: :asc },
-      conditions: { technical_itinerary_id: 'params[:id]'.c }
+      conditions: { technical_itinerary_id: -> { params[:id] } }
     ) do |t|
       t.column :position
       t.column :human_day_between_intervention, label: :delay, hidden: true, class: 'center'
@@ -65,9 +65,9 @@ module Planning
     list(
       :activity_productions,
       model: ActivityProduction,
-      conditions: { technical_itinerary_id: 'params[:id]'.c }
+      conditions: { technical_itinerary_id: -> { params[:id] } }
     ) do |t|
-      t.column :name, url: { controller: 'backend/activity_productions', id: 'RECORD.id'.c }
+      t.column :name, url: { controller: 'backend/activity_productions', id: ->(record) { record.id } }
       t.column :human_support_shape_area, label: :net_surface_area
       # t.column :planning_working_zone_area, label: :working_area
     end

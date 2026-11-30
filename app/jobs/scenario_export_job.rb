@@ -12,16 +12,13 @@ class ScenarioExportJob < ApplicationJob
     data = if format == 'ods'
              to_ods(scenario).bytes
            else
-             %w[csv xcsv].include?(format)
              CSV.generate(headers: true, col_sep: ';', encoding: 'UTF-8') do |csv|
                to_csv(scenario, csv)
              end
            end
-    file = StringIO.new(data)
     document = Document.create!(key: "#{Time.now.to_i}-#{filename}",
                                 name: filename,
-                                file: file,
-                                file_file_name: filename)
+                                file: { io: StringIO.new(data), filename: filename })
     user.notifications.create!(success_notification_params(document.id))
   rescue StandardError => e
     Rails.logger.error e

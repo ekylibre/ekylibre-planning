@@ -16,17 +16,13 @@ Gem::Specification.new do |s|
   s.description = 'Planning gem for ekylibre'
   s.license     = 'MIT'
 
-  s.files = Dir['{app,config,db,lib}/**/*', 'MIT-LICENSE', 'Rakefile', 'README.rdoc']
-  s.test_files = Dir['test/**/*']
+  s.required_ruby_version = '>= 3.2'
 
-  s.add_dependency 'coffee-rails'
+  s.files = Dir['{app,config,db,lib,vendor}/**/*', 'MIT-LICENSE', 'Rakefile', 'README.md']
+
+  # The JavaScript (import map modules, Vue 2 vendored in vendor/javascript)
+  # and the stylesheets (built by Dart Sass with the core theme) need no gem
   s.add_dependency 'jbuilder'
-  s.add_dependency 'lodash-rails'
   s.add_dependency 'onoma'
-  s.add_dependency 'rails', '~> 5.2'
-  s.add_dependency 'sassc-rails', '~> 2.0'
-  s.add_dependency 'vuejs-rails'
-
-  # s.add_development_dependency "sqlite3"
-  s.add_dependency 'factory_bot'
+  s.add_dependency 'rails', '>= 7.2'
 end

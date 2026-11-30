@@ -4,15 +4,15 @@ module Planning
     manage_restfully except: [:show], model_name: Scenario.to_s
 
     def self.list_conditions
-      code = ''
-      code = "#{search_conditions('scenario': %i[name])} ||= []\n"
-
-      code << "if current_campaign\n"
-      code << "  c[0] << \" AND #{Scenario.table_name}.campaign_id = ?\"\n"
-      code << "  c << current_campaign.id\n"
-      code << "end\n"
-      code << "c\n"
-      code.c
+      search = search_conditions(scenario: %i[name])
+      lambda do
+        c = instance_exec(&search)
+        if current_campaign
+          c[0] << " AND #{Scenario.table_name}.campaign_id = ?"
+          c << current_campaign.id
+        end
+        c
+      end
     end
 
     list(conditions: list_conditions, model: Scenario) do |t|
@@ -28,13 +28,17 @@ module Planning
     list(
       :rotations,
       model: ScenarioActivity::Plot,
-      conditions: { id: 'ScenarioActivity::Plot
-                    .joins(:scenario_activity)
-                    .where(planning_scenario_activities: { planning_scenario_id: params[:id] })
-                    .select(:id)'.c }
+      conditions: {
+      id: lambda do
+        ScenarioActivity::Plot
+          .joins(:scenario_activity)
+          .where(planning_scenario_activities: { planning_scenario_id: params[:id] })
+          .select(:id)
+      end
+    }
     ) do |t|
       t.column :activity_name, through: :scenario_activity, label: :activities,
-                               url: { controller: 'backend/activities', id: 'RECORD.scenario_activity.activity_id'.c }
+                               url: { controller: 'backend/activities', id: ->(record) { record.scenario_activity.activity_id } }
       t.column :parcel_name, label: :plot
       t.column :human_area, label: :human_area
       t.column :technical_itinerary, url: true

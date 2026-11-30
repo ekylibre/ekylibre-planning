@@ -5,30 +5,27 @@ module Planning
     respond_to :html, :json, :js
 
     def self.list_conditions
-      code = ''
-      code = "#{search_conditions("intervention_template": %i[name])} ||= []\n"
-
-      code << "if current_campaign\n"
-      code << "  c[0] << \" AND #{InterventionTemplate.table_name}.campaign_id = ?\"\n"
-      code << "  c << current_campaign.id\n"
-      code << "end\n"
-
-      # Procedure
-      code << "if params[:procedure_name].present?\n"
-      code << "  c[0] << ' AND #{InterventionTemplate.table_name}.procedure_name = ?'\n"
-      code << "  c << params[:procedure_name]\n"
-      code << "end\n"
-
-      # Activity
-      code << "if params[:activity_id].present?\n"
-      code << "  c[0] << ' AND (#{InterventionTemplate.table_name}.id IN (SELECT intervention_template_id FROM #{InterventionTemplateActivity.table_name} WHERE #{InterventionTemplateActivity.table_name}.activity_id IN (?))'\n"
-      code << "  c << [params[:activity_id], nil]\n"
-
-      # Add in the search the Planning::InterventionTemplate who don't have activity
-      code << "  c[0] << ' OR #{InterventionTemplate.table_name}.id IN (SELECT #{InterventionTemplate.table_name}.id FROM #{InterventionTemplate.table_name} INNER JOIN #{InterventionTemplateActivity.table_name} ON #{InterventionTemplateActivity.table_name}.intervention_template_id = #{InterventionTemplate.table_name}.id WHERE #{InterventionTemplateActivity.table_name}.activity_id IS NULL))'\n"
-      code << "end\n"
-      code << "c\n"
-      code.c
+      search = search_conditions(intervention_template: %i[name])
+      lambda do
+        c = instance_exec(&search)
+        if current_campaign
+          c[0] << " AND #{InterventionTemplate.table_name}.campaign_id = ?"
+          c << current_campaign.id
+        end
+        if params[:procedure_name].present?
+          c[0] << " AND #{InterventionTemplate.table_name}.procedure_name = ?"
+          c << params[:procedure_name]
+        end
+        if params[:activity_id].present?
+          templates = InterventionTemplate.table_name
+          activities = InterventionTemplateActivity.table_name
+          # The templates of the activity and the ones without activity
+          c[0] << " AND (#{templates}.id IN (SELECT intervention_template_id FROM #{activities} WHERE #{activities}.activity_id IN (?))" \
+                  " OR #{templates}.id IN (SELECT #{templates}.id FROM #{templates} INNER JOIN #{activities} ON #{activities}.intervention_template_id = #{templates}.id WHERE #{activities}.activity_id IS NULL))"
+          c << [params[:activity_id], nil]
+        end
+        c
+      end
     end
 
     list(conditions: list_conditions, model: InterventionTemplate, order: { created_at: :desc }) do |t|
@@ -50,10 +47,12 @@ module Planning
       :technical_itineraries,
       model: TechnicalItinerary,
       conditions: {
-        id: "TechnicalItinerary
-        .joins(:itinerary_templates)
-        .where(technical_itinerary_intervention_templates: { intervention_template_id: params[:id]})
-        .pluck(:id)".c
+        id: lambda do
+          TechnicalItinerary
+            .joins(:itinerary_templates)
+            .where(technical_itinerary_intervention_templates: { intervention_template_id: params[:id] })
+            .pluck(:id)
+        end
       }
     ) do |t|
       t.column :name, url: true
