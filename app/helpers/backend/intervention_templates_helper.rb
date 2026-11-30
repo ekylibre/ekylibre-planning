@@ -36,8 +36,9 @@ module Backend
     end
 
     def product_parameters_list
-      @intervention_template.product_parameters.each do |i|
-        i.product_name = i.product_nature_variant&.name
+      # The attributes of the parameters give an empty product_name
+      @intervention_template.product_parameters.map do |i|
+        i.as_json.merge('product_name' => i.product_nature_variant&.name || i.product_nature&.name || '')
       end.to_json
     end
 
