@@ -1,15 +1,20 @@
-@import "themes/tekyla/variables";
+// Addon of the tekyla theme (Ekylibre::Extension.insert_css_file, see
+// Planning::Engine): the theme variables are defined. The rules apply only
+// to the pages of the planning layout (marker .planning-layout), as the
+// former planning.css linked by these pages, without specificity added.
 @import "planning/mixins";
 
 $header-height: 64px;
 $toolbar-height: round($button-height * $golden-ratio);
 
-@import "planning/tekyla/backend/intervention_templates";
-@import "planning/tekyla/backend/technical_itineraries";
-@import "planning/tekyla/backend/load_plans";
-@import "planning/tekyla/backend/modal";
-@import "planning/tekyla/backend/schedulings";
-@import "planning/tekyla/recurring_intervention";
-@import "planning/tekyla/activity_production";
-@import "planning/tekyla/charts/charge_plan_chart";
-@import "planning/tekyla/backend/scenarios";
+:where(body:has(.planning-layout)) {
+  @import "planning/tekyla/backend/intervention_templates";
+  @import "planning/tekyla/backend/technical_itineraries";
+  @import "planning/tekyla/backend/load_plans";
+  @import "planning/tekyla/backend/modal";
+  @import "planning/tekyla/backend/schedulings";
+  @import "planning/tekyla/recurring_intervention";
+  @import "planning/tekyla/activity_production";
+  @import "planning/tekyla/charts/charge_plan_chart";
+  @import "planning/tekyla/backend/scenarios";
+}

@@ -164,6 +164,7 @@ let mounted = [];
 export function mount(element, options) {
     const original = element.cloneNode(true);
     const vm = new Vue({ el: element, ...options });
+    vm.$el.setAttribute('data-planning-mounted', '');
     mounted.push({ vm, original });
     return vm;
 }

@@ -21,12 +21,9 @@ module Planning
       types = app.config.x.beehive.cell_controller_types
       app.config.x.beehive.cell_controller_types = (Array(types) + CELL_TYPES).uniq
 
-      # planning.css is built by Dart Sass with the load paths of the core
-      # theme (variables, mixins): bin/rails dartsass:build
-      if app.config.respond_to?(:dartsass)
-        source = root.join('app', 'assets', 'stylesheets', 'planning.scss').to_s
-        app.config.dartsass.builds = app.config.dartsass.builds.merge(source => 'planning.css')
-      end
+      # Stylesheets added to the tekyla theme (built by Dart Sass with the
+      # theme variables): the only theme importing the plugin addons
+      Ekylibre::Extension.insert_css_file('planning', themes: 'tekyla')
     end
 
     initializer :extend_navigation do |_app|

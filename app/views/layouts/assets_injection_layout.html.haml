@@ -1,8 +1,6 @@
--# Backend layout with the planning assets: planning.css (built by Dart Sass,
--# see Planning::Engine) and the planning/application module (import map)
-- assets = []
-- assets << stylesheet_link_tag('planning', media: 'all') if Rails.application.assets.load_path.find('planning.css')
-- assets << javascript_import_module_tag('planning/application')
-- body = safe_join(assets) + yield
+-# Backend layout with the planning/application module (import map). The
+-# stylesheets are in the theme (see Planning::Engine), scoped to the pages
+-# having the .planning-layout marker.
+- body = tag.span(class: 'planning-layout', hidden: true) + javascript_import_module_tag('planning/application') + yield
 
 = render(layout: 'layouts/backend', inline: body)
