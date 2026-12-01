@@ -30,8 +30,10 @@ module Backend
     end
 
     def association_activities_list
-      @intervention_template.association_activities.each do |a|
-        a.activity_label = (a.activity&.name if a.activity.present?)
+      # The name of the activity is given with the record: as_json serializes
+      # the columns, not the activity_label accessor
+      @intervention_template.association_activities.map do |a|
+        a.as_json.merge('activity_label' => a.activity&.name)
       end.to_json
     end
 
