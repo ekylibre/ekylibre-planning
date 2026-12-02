@@ -1,23 +1,11 @@
 # frozen_string_literal: true
 
-# Configure Rails Environment
-ENV['RAILS_ENV'] = 'test'
-
-require File.expand_path('../test/dummy/config/environment.rb', __dir__)
-ActiveRecord::Migrator.migrations_paths = [File.expand_path('../test/dummy/db/migrate', __dir__)]
-ActiveRecord::Migrator.migrations_paths << File.expand_path('../db/migrate', __dir__)
-require 'rails/test_help'
-
-# Filter out Minitest backtrace while allowing backtrace from other libraries
-# to be shown.
-Minitest.backtrace_filter = Minitest::BacktraceFilter.new
+# The plugin tests run against the Ekylibre core: its test helper
+# (test/test_helper.rb of the core) boots the application with the plugin, the
+# test tenant, the lexicon and the core fixtures. The plugin has no fixtures
+# of its own: the records are built in the tests.
+#
+# From the core: bundle exec ruby -Itest -e "require './test/test_helper'; ARGV.each { |f| require f }" <plugin test files>
 
 # Load support files
 Dir["#{File.dirname(__FILE__)}/support/**/*.rb"].sort.each { |f| require f }
-
-# Load fixtures from the engine
-if ActiveSupport::TestCase.respond_to?(:fixture_path=)
-  ActiveSupport::TestCase.fixture_path = File.expand_path('fixtures', __dir__)
-  ActionDispatch::IntegrationTest.fixture_path = ActiveSupport::TestCase.fixture_path
-  ActiveSupport::TestCase.fixtures :all
-end
